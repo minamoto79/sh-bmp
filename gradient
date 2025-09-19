@@ -25,7 +25,21 @@ main() {
     local height=400
     local width=400
     local output=output.bmp
+
+    local OPTIND OPTARG opt
+
+    while getopts 'w:h:o' opt; do
+        case "$opt" in
+            w) width=$OPTARG;;
+            h) height=$OPTAGR;;
+            o) output=$OPTARG;;
+            *) fatal "Unsupported flag '$opt'"
+        esac
+    done
+
     make-bmp "$height" "$width" > "$output" || fatal "Can't generate picture..."
+
+    echo "Generated image ${height}x${width} in ${output}"
 
 }
 
