@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+
+. lib/bmp || exit 2
+
+
+main() {
+    local height=2
+    local width=2
+    bmp-header "$height" "$width"
+
+    rgb 0 0 0
+    rgb 255 255 255
+    bmp-pad "$REPLY"
+
+    rgb 255 0 0
+    rgb 0 255 0
+    bmp-pad "$REPLY"
+}
+
+main $@

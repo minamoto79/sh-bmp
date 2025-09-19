@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+
+rgb() {
+    local r=$1 
+    local g=$2 
+    local b=$3 
+    local out
+
+    printf -v out '\\x%02x\\x%02x\\x%02x' \
+        "$b" \
+        "$g" \
+        "$r"
+    printf '%b' "$out"
+}

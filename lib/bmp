@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+
+
+bmp_lib=${BASH_SOURCE[0]%/*}
+
+. "${bmp_lib}/utils" || exit 2
+. "${bmp_lib}/rgb"   || exit 2
+
+bmp-header() {
+    local height="$1"
+    local width="$2"
+    local bits_per_pixel=24
+    local bytes_per_pixel=$((bits_per_pixel/8))
+    local row_size=$((width*bytes_per_pixel))
+    local padding
+
+    #align
+    local padding=0
+    while ((row_size % 4 != 0)); do
+        ((padding++))
+        ((row_size++))
+    done
+
+    local pixel_data_size=$((row_size*height))
+    local pixel_data_offset=$((14+40))
+    local file_size=$((pixel_data_size + pixel_data_offset))
+
+    debug "bits_per_pixel: $bits_per_pixel"
+    debug "bytes_per_pixel: $bytes_per_pixel"
+    debug "row_size: $row_size"
+    debug "file_size: $file_size"
+
+    # Header (14 bytes)
+    ## Signature (2 bytes)
+    printf 'BM'
+    ## FileSize (4 bytes)
+    u32le "$file_size"
+    ## Reserve (4 bytes =0)
+    u32le 0
+    ## DataOffset (4 bytes)
+    u32le "$pixel_data_offset"
+
+    # InfoHeader (40 bytes)
+    ## Size (4 bytes)
+    u32le 40
+    ## Width (4 bytes)
+    u32le "$width"
+    ## Height (4 bytes)
+    u32le "$height"
+    ## Planes (2 bytes)
+    u16le 1
+    ## BitCount (2 bytes)
+    u16le "$bits_per_pixel"
+    ## Compression (4 bytes)
+    u32le 0
+    ## ImageSize (4 bytes)
+    u32le 0
+    ## XPixelsPerM (4 bytes)
+    u32le 0
+    ## YPixelsPerM (4 bytes)
+    u32le 0
+    ## Colors Used (4 bytes)
+    u32le 0
+    ## ColorsImportant (4 bytes) 0 = all
+    u32le 0
+    REPLY=$padding
+}
+
+bmp-pad() {
+    local padding=$1 i 
+    for (( i=0; i < padding; i++ )); do
+        printf '\0'
+    done
+}

@@ -1,0 +1,40 @@
+#!/usr/bin/env bash 
+
+u32le() {
+    local n=$1 out
+    local octet1=$(((n >> 24) & 0xff))
+    local octet2=$(((n >> 16) & 0xff))
+    local octet3=$(((n >> 8)  & 0xff))
+    local octet4=$(((n >> 0)  & 0xff))
+
+    printf -v out '\\x%02x\\x%02x\\x%02x\\x%02x' \
+        "$octet4" \
+        "$octet3" \
+        "$octet2" \
+        "$octet1"
+    printf '%b' "$out"
+}
+
+
+
+u16le() {
+    local n=$1 out
+    local octet1=$(((n >> 8) & 0xff))
+    local octet2=$(((n >> 0) & 0xff))
+
+    printf -v out '\\x%02x\\x%02x' \
+        "$octet2" \
+        "$octet1"
+    printf '%b' "$out"
+}
+
+debug() {
+    local msg=$@
+    echo "[debug] $@" >& 2 
+}
+
+
+fatal() {
+    echo "[fatal] $@" >& 2
+    exit 1
+}
